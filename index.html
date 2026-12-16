@@ -157,6 +157,59 @@
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
+    /* Reference-inspired Modern Canvas, Motion & shadcn/ui Surfaces */
+    body {
+      background-color: #f6f7fb;
+    }
+    .motion-card {
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
+    }
+    .motion-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.10);
+    }
+    @keyframes staggerFadeUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .stagger-card {
+      animation: staggerFadeUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .subtab-panel {
+      animation: staggerFadeUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .subtab-btn {
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .subtab-btn.is-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.25);
+    }
+    .dark .subtab-btn.is-active {
+      background-color: #f4f4f5;
+      color: #09090b;
+    }
+    /* Sidebar collapse ultra-clean centering */
+    #appSidebar.is-collapsed .sb-brand-btn {
+      justify-content: center !important;
+      width: 100%;
+    }
+    #appSidebar.is-collapsed .sb-footer-inner {
+      background: transparent !important;
+      border-color: transparent !important;
+      padding: 4px 0 !important;
+    }
+    #appSidebar.is-collapsed .sb-nav-item {
+      width: 44px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #appSidebar.is-collapsed .sb-nav-item.active-item::after {
+      right: -16px;
+    }
+
     /* Clean Dark Mode overrides for existing shadcn cards */
     .dark body { background-color: #09090b; color: #f4f4f5; }
     .dark section.bg-white, .dark .bg-white { background-color: #18181b; border-color: #27272a; color: #f4f4f5; }
@@ -240,7 +293,7 @@
     <aside id="appSidebar" class="hidden lg:flex flex-col shrink-0 bg-white dark:bg-zinc-900 border-r border-slate-200 dark:border-zinc-800 sticky top-0 h-screen z-30 select-none">
       <!-- Sidebar Header: Logo Favicon + Collapse Toggle -->
       <div class="sb-header h-16 px-4 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800">
-        <button type="button" onclick="toggleDesktopSidebar()" class="flex items-center gap-2.5 min-w-0 group" data-tip="Perluas / Perkecil Sidebar">
+        <button type="button" onclick="toggleDesktopSidebar()" class="sb-brand-btn flex items-center gap-2.5 min-w-0 group" data-tip="Perluas / Perkecil Sidebar">
           <img src="https://sirnqljjoyxbpsuxwhpc.supabase.co/storage/v1/object/public/favicon/favicon_ttr_assurance.png" alt="Logo" class="w-9 h-9 rounded-xl object-contain bg-slate-50 dark:bg-zinc-800 p-1 border border-slate-200 dark:border-zinc-700 shrink-0 shadow-sm">
           <div class="sb-hide text-left truncate">
             <div class="flex items-center gap-1.5">
@@ -419,7 +472,7 @@
         </div>
       </header>
 
-  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:pb-8 space-y-6 flex-1">
     <div id="viewKPI" class="space-y-6 animate-view">
 
     <!-- EMPTY STATE -->
@@ -455,6 +508,69 @@
         </div>
         <div id="kpiCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
       </section>
+
+      <!-- KPI SUB-TAB NAVIGATION BAR (MENGURANGI SCROLL PANJANG) -->
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-1.5 shadow-sm overflow-x-auto custom-scroll">
+        <div class="flex items-center gap-1.5 min-w-max">
+          <button type="button" onclick="switchKpiSubTab('OVERVIEW')" id="subTabBtn_OVERVIEW"
+            class="subtab-btn is-active px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-table-cells-large text-[11px]"></i>
+            <span>Ringkasan &amp; SA</span>
+          </button>
+          <button type="button" onclick="switchKpiSubTab('DAILY')" id="subTabBtn_DAILY"
+            class="subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center gap-2">
+            <i class="fa-regular fa-calendar-days text-[11px]"></i>
+            <span>Harian &amp; Saldo</span>
+          </button>
+          <button type="button" onclick="switchKpiSubTab('ANALYSIS')" id="subTabBtn_ANALYSIS"
+            class="subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-[11px]"></i>
+            <span>Analisa Kendala</span>
+          </button>
+          <button type="button" onclick="switchKpiSubTab('TICKETS')" id="subTabBtn_TICKETS"
+            class="subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center gap-2">
+            <i class="fa-solid fa-list-check text-[11px]"></i>
+            <span>Monitoring Tiket</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 1: RINGKASAN & SERVICE AREA -->
+      <div id="kpiSubTab_OVERVIEW" class="subtab-panel space-y-6">
+      <!-- SECTION 2: MATRIKS SA & GRAFIK KOMPARASI SA -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800">Service Area</h3>
+            <span class="text-[11px] text-slate-400">Gap Comply (+N)</span>
+          </div>
+          <div class="overflow-x-auto custom-scroll flex-1">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-3 px-4 font-bold sticky left-0 bg-slate-50 z-10">Service Area</th>
+                  <th class="py-3 px-3 text-center font-bold">3J Manja<br><span class="text-[10px] font-normal text-slate-400">Tgt 94.79%</span></th>
+                  <th class="py-3 px-3 text-center font-bold">3J Diamond<br><span class="text-[10px] font-normal text-slate-400">Tgt 95.25%</span></th>
+                  <th class="py-3 px-3 text-center font-bold">6J Platinum<br><span class="text-[10px] font-normal text-slate-400">Tgt 95.00%</span></th>
+                  <th class="py-3 px-3 text-center font-bold">12J Gold<br><span class="text-[10px] font-normal text-slate-400">Tgt 83.00%</span></th>
+                  <th class="py-3 px-3 text-center font-bold">24J Reguler<br><span class="text-[10px] font-normal text-slate-400">Tgt 99.04%</span></th>
+                </tr>
+              </thead>
+              <tbody id="saMatrixBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-sm font-bold text-slate-800">Komparasi SA</h3>
+          </div>
+          <div class="relative flex-1 min-h-[260px]">
+            <canvas id="saComparisonChart"></canvas>
+          </div>
+        </div>
+      </section>
+
 
       <!-- SECTION 1B: SUMMARY, INSIGHT & REKOMENDASI -->
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -514,40 +630,11 @@
         </div>
       </section>
 
-      <!-- SECTION 2: MATRIKS SA & GRAFIK KOMPARASI SA -->
-      <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-800">Service Area</h3>
-            <span class="text-[11px] text-slate-400">Gap Comply (+N)</span>
-          </div>
-          <div class="overflow-x-auto custom-scroll flex-1">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <th class="py-3 px-4 font-bold sticky left-0 bg-slate-50 z-10">Service Area</th>
-                  <th class="py-3 px-3 text-center font-bold">3J Manja<br><span class="text-[10px] font-normal text-slate-400">Tgt 94.79%</span></th>
-                  <th class="py-3 px-3 text-center font-bold">3J Diamond<br><span class="text-[10px] font-normal text-slate-400">Tgt 95.25%</span></th>
-                  <th class="py-3 px-3 text-center font-bold">6J Platinum<br><span class="text-[10px] font-normal text-slate-400">Tgt 95.00%</span></th>
-                  <th class="py-3 px-3 text-center font-bold">12J Gold<br><span class="text-[10px] font-normal text-slate-400">Tgt 83.00%</span></th>
-                  <th class="py-3 px-3 text-center font-bold">24J Reguler<br><span class="text-[10px] font-normal text-slate-400">Tgt 99.04%</span></th>
-                </tr>
-              </thead>
-              <tbody id="saMatrixBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
 
-        <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
-          <div class="mb-3">
-            <h3 class="text-sm font-bold text-slate-800">Komparasi SA</h3>
-          </div>
-          <div class="relative flex-1 min-h-[260px]">
-            <canvas id="saComparisonChart"></canvas>
-          </div>
-        </div>
-      </section>
+      </div>
 
+      <!-- SUB-TAB 2: HARIAN & OUTSTANDING SALDO -->
+      <div id="kpiSubTab_DAILY" class="subtab-panel hidden space-y-6">
       <!-- SECTION 3: TABEL PENCAPAIAN HARIAN HORIZONTAL (TANGGAL HORIZONTAL, SA VERTIKAL) -->
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-100 space-y-3">
@@ -578,6 +665,7 @@
         </div>
       </section>
 
+
       <!-- SECTION 3B: OUTSTANDING SALDO HARIAN & AVG MTD -->
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -603,6 +691,11 @@
         </div>
       </section>
 
+
+      </div>
+
+      <!-- SUB-TAB 3: ANALISA KENDALA (CLUSTER WAKTU & PARETO) -->
+      <div id="kpiSubTab_ANALYSIS" class="subtab-panel hidden space-y-6">
       <!-- SECTION 4: CLUSTERING WAKTU TIKET OPEN -->
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
@@ -636,6 +729,7 @@
         </div>
       </section>
 
+
       <!-- SECTION 4B: PARETO KENDALA (FLAG KETERANGAN) -->
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
@@ -668,6 +762,11 @@
         </div>
       </section>
 
+
+      </div>
+
+      <!-- SUB-TAB 4: MONITORING TIKET -->
+      <div id="kpiSubTab_TICKETS" class="subtab-panel hidden space-y-6">
       <!-- SECTION 5: MONITORING TIKET & UPDATE FLAG KETERANGAN (BX & BY) -->
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -705,7 +804,11 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto custom-scroll">
+        <!-- Mobile Compact Card List (< md) -->
+        <div id="ticketCardsMobile" class="md:hidden divide-y divide-slate-100 dark:divide-zinc-800"></div>
+
+        <!-- Desktop Table (>= md) -->
+        <div class="hidden md:block overflow-x-auto custom-scroll">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
@@ -735,6 +838,8 @@
           </div>
         </div>
       </section>
+
+      </div>
     </div>
     </div> <!-- END #viewKPI -->
 
@@ -828,7 +933,11 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto custom-scroll">
+          <!-- Mobile Compact Card List (< md) -->
+          <div id="openTicketCardsMobile" class="md:hidden divide-y divide-slate-100 dark:divide-zinc-800"></div>
+
+          <!-- Desktop Table (>= md) -->
+          <div class="hidden md:block overflow-x-auto custom-scroll">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
@@ -864,6 +973,33 @@
   </main>
     </div>
   </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (< lg) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-slate-200 dark:border-zinc-800 px-2 py-1.5 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+      <button type="button" onclick="switchMainMenu('KPI')" id="botNav_KPI"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-red-600 dark:text-red-400 bg-red-50/80 dark:bg-red-500/15 transition">
+        <i class="fa-solid fa-gauge-high text-sm"></i>
+        <span class="text-[10px] font-bold mt-0.5">KPI TTR</span>
+      </button>
+      <button type="button" onclick="switchMainMenu('OPEN')" id="botNav_OPEN"
+        class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition">
+        <i class="fa-solid fa-stopwatch text-sm"></i>
+        <span class="text-[10px] font-bold mt-0.5">Kawal Open</span>
+        <span id="botOpenAlertBadge" class="hidden absolute top-1 right-4 px-1.5 py-0.2 rounded-full text-[9px] font-extrabold bg-rose-600 text-white tabular-nums">0</span>
+      </button>
+      <button type="button" onclick="openQuickUploadChooser()"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition">
+        <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+        <span class="text-[10px] font-bold mt-0.5">Upload</span>
+      </button>
+      <button type="button" onclick="toggleThemeMode()"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition">
+        <i id="botThemeIcon" class="fa-regular fa-moon text-sm"></i>
+        <span class="text-[10px] font-bold mt-0.5">Tema</span>
+      </button>
+    </div>
+  </nav>
 
 
 
@@ -1041,6 +1177,7 @@
     // =========================================================================
     const state = {
       activeMenu: 'KPI',
+      activeKpiSubTab: 'OVERVIEW',
       sheetName: "Dec'26",
       availableSheets: [],
       gamasMode: 'ALL',
@@ -1097,7 +1234,7 @@
       SUPABASE_URL: 'https://sirnqljjoyxbpsuxwhpc.supabase.co',
       SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_4WW5OfKieZfdrqWwdJIOPQ_TJqMVRKQ',
       // Tempel URL Web App GAS (/exec) di bawah ini sebelum upload index.html ke GitHub Pages:
-      GAS_WEB_APP_URL: 'PASTE_URL_WEB_APP_GAS_EXEC_ANDA_DI_SINI',
+      GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbyzWaHQZ0MyVbaHQcrPH1bZlM2ifib59vm9aMZBAP1N39c5KD97HTNJa4esUIF-SmZyPQ/exec',
       DEFAULT_PERIOD: "Dec'26",
       PERIOD_SHEETS: [
         "Dec'26", "Jan'27", "Feb'27", "Mar'27", "Apr'27", "May'27", "Jun'27",
@@ -2163,6 +2300,49 @@
       }
     };
 
+    function switchKpiSubTab(tabKey) {
+      state.activeKpiSubTab = tabKey;
+      ['OVERVIEW', 'DAILY', 'ANALYSIS', 'TICKETS'].forEach(k => {
+        const panel = document.getElementById('kpiSubTab_' + k);
+        const btn = document.getElementById('subTabBtn_' + k);
+        const active = (k === tabKey);
+        if (panel) panel.classList.toggle('hidden', !active);
+        if (btn) {
+          btn.classList.toggle('is-active', active);
+          if (active) {
+            btn.classList.remove('text-slate-600', 'dark:text-zinc-300', 'hover:bg-slate-100', 'dark:hover:bg-zinc-800');
+          } else {
+            btn.classList.add('text-slate-600', 'dark:text-zinc-300', 'hover:bg-slate-100', 'dark:hover:bg-zinc-800');
+          }
+        }
+      });
+      // Re-trigger Chart.js resize when a chart panel becomes visible
+      setTimeout(() => {
+        if (tabKey === 'OVERVIEW' && state.charts.sa) state.charts.sa.resize();
+        if (tabKey === 'ANALYSIS') {
+          if (state.charts.cluster) state.charts.cluster.resize();
+          if (state.charts.pareto) state.charts.pareto.resize();
+        }
+      }, 60);
+    }
+
+    function openQuickUploadChooser() {
+      Swal.fire({
+        title: 'Pilih Jenis Upload',
+        html: '<p class="text-xs text-slate-500">Pilih sumber data Excel/CSV yang ingin diunggah.</p>',
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-bolt mr-1"></i> Upload Live (INSERA)',
+        denyButtonText: '<i class="fa-solid fa-file-excel mr-1"></i> Upload Data (WSA)',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#d97706',
+        denyButtonColor: '#059669'
+      }).then(res => {
+        if (res.isConfirmed) openUploadModal('INSERA_UNIFIED');
+        else if (res.isDenied) openUploadModal('WSA');
+      });
+    }
+
     function toggleDesktopSidebar() {
       const sb = document.getElementById('appSidebar');
       if (!sb) return;
@@ -2174,6 +2354,8 @@
       const isDark = document.documentElement.classList.toggle('dark');
       const ico = document.getElementById('themeIcon');
       if (ico) ico.className = isDark ? 'fa-regular fa-sun text-amber-400' : 'fa-regular fa-moon';
+      const botIco = document.getElementById('botThemeIcon');
+      if (botIco) botIco.className = isDark ? 'fa-regular fa-sun text-amber-400 text-sm' : 'fa-regular fa-moon text-sm';
       try { localStorage.setItem('kpi_theme_dark', isDark ? '1' : '0'); } catch (e) {}
     }
 
@@ -2592,36 +2774,47 @@
       const grid = document.getElementById('kpiCardsGrid');
       const { kpiDefs, summary } = state.data;
 
-      grid.innerHTML = kpiDefs.map(kpi => {
+      const iconMeta = {
+        MANJA_3H:    { icon: 'fa-bolt',       bg: 'bg-amber-500/15 text-amber-600 dark:text-amber-400' },
+        DIAMOND_3H:  { icon: 'fa-gem',        bg: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400' },
+        PLATINUM_6H: { icon: 'fa-crown',      bg: 'bg-purple-500/15 text-purple-600 dark:text-purple-400' },
+        GOLD_12H:    { icon: 'fa-trophy',     bg: 'bg-yellow-500/15 text-yellow-600 dark:text-yellow-400' },
+        REGULER_24H: { icon: 'fa-shield-halved', bg: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400' }
+      };
+
+      grid.innerHTML = kpiDefs.map((kpi, idx) => {
         const d = summary[kpi.key]['BRANCH PEKALONGAN'];
         const isAchieved = d.total === 0 || d.achiv >= d.target;
         const barColor = isAchieved ? 'bg-emerald-500' : 'bg-rose-500';
-        const badgeClass = isAchieved ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
-        const statusText = isAchieved ? 'Tercapai' : `Butuh +${d.needed} Comply`;
+        const badgeClass = isAchieved ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400' : 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400';
+        const statusText = isAchieved ? 'Tercapai' : `Butuh +${d.needed}`;
         const trendHtml = renderTrendBadge(getMtdTrend(kpi.key, 'BRANCH PEKALONGAN'), false, false);
+        const im = iconMeta[kpi.key] || { icon: 'fa-chart-line', bg: 'bg-slate-100 text-slate-600' };
 
         return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+          <div style="animation-delay:${idx * 45}ms" class="stagger-card motion-card bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-4 shadow-sm flex flex-col justify-between overflow-hidden">
             <div>
-              <div class="flex items-start justify-between gap-2 mb-2">
-                <span class="text-xs font-bold text-slate-600 leading-tight">${kpi.label}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${badgeClass}">${statusText}</span>
-              </div>
-              <div class="mt-1">
-                <div class="text-2xl font-extrabold tracking-tight leading-none ${isAchieved ? 'text-slate-900' : 'text-rose-600'}">${d.achiv.toFixed(2)}%</div>
-                <div class="flex items-center justify-between gap-1.5 mt-1.5">
-                  <span class="text-[11px] text-slate-400 font-medium whitespace-nowrap">Tgt ${kpi.target.toFixed(2)}%</span>
-                  <span class="shrink-0">${trendHtml}</span>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[11px] font-bold text-slate-500 dark:text-zinc-400 leading-tight block truncate">${kpi.label}</span>
+                  <div class="text-2xl font-extrabold tracking-tight tabular-nums leading-none mt-2 ${isAchieved ? 'text-slate-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}">${d.achiv.toFixed(2)}%</div>
+                </div>
+                <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${im.bg}">
+                  <i class="fa-solid ${im.icon} text-sm"></i>
                 </div>
               </div>
-              <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2.5 overflow-hidden">
+              <div class="flex items-center justify-between gap-1.5 mt-2.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${badgeClass}">${statusText}</span>
+                <span class="shrink-0">${trendHtml}</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-zinc-800 rounded-full h-1.5 mt-2.5 overflow-hidden">
                 <div class="${barColor} h-1.5 rounded-full transition-all duration-500" style="width: ${Math.min(d.achiv, 100)}%"></div>
               </div>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-              <span>Comply: <strong class="text-emerald-600">${d.comply}</strong></span>
-              <span>Not: <strong class="text-rose-600">${d.notComply}</strong></span>
-              <span>Tot: <strong class="text-slate-800">${d.total}</strong></span>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums">
+              <span>OK: <strong class="text-emerald-600 dark:text-emerald-400">${d.comply}</strong></span>
+              <span>NC: <strong class="text-rose-600 dark:text-rose-400">${d.notComply}</strong></span>
+              <span>Tgt: <strong class="text-slate-700 dark:text-zinc-200">${kpi.target.toFixed(1)}%</strong></span>
             </div>
           </div>
         `;
@@ -3797,6 +3990,7 @@
 
       renderFlagParetoSection();
       renderTicketTable();
+      if (state.ticketFlagFilter !== 'ALL') switchKpiSubTab('TICKETS');
     }
 
     function clearTicketFlagFilter() {
@@ -4003,9 +4197,43 @@
       document.getElementById('btnNextPage').disabled = state.currentPage >= totalPages;
 
       const tbody = document.getElementById('ticketTableBody');
+      const mobCards = document.getElementById('ticketCardsMobile');
       if (pageItems.length === 0) {
         tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada tiket sesuai filter.</td></tr>`;
+        if (mobCards) mobCards.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Tidak ada tiket sesuai filter.</div>`;
         return;
+      }
+
+      if (mobCards) {
+        mobCards.innerHTML = pageItems.map(t => {
+          const isLive = t.source === 'INSERA';
+          const kpiBadges = t.kpis.map(k => `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${k.comply === 1 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${k.short}: ${k.comply === 1 ? 'OK' : 'NC'}</span>`).join(' ');
+          const flagHtml = t.flagKeterangan
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">${t.flagKeterangan}</span>`
+            : `<span class="text-[10px] text-slate-400 italic">${isLive ? 'Prognosa Live' : 'Flag belum diisi'}</span>`;
+          return `
+            <div class="p-4 space-y-2 ${isLive ? 'bg-amber-50/40 dark:bg-amber-950/10' : ''}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-xs text-slate-900 dark:text-white">${t.troubleNo} ${isLive ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[9px] bg-amber-200 text-amber-900">LIVE</span>' : ''}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">${t.sa.replace('SA ', '')} &bull; STO ${t.sto}</div>
+                </div>
+                ${isLive
+                  ? '<span class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-700">Live</span>'
+                  : `<button type="button" onclick="openEditModal('${t.troubleNo.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-red-600 text-white text-[11px] font-bold"><i class="fa-solid fa-pen-to-square mr-1"></i>Edit</button>`}
+              </div>
+              <div class="flex flex-wrap items-center gap-1">${kpiBadges}</div>
+              <div class="text-[11px] text-slate-600 dark:text-zinc-300 flex flex-wrap gap-x-3 gap-y-0.5">
+                <span><strong>DP:</strong> ${formatShortOdp(t.dp)}</span>
+                <span><strong>ODC:</strong> ${t.odc || '-'}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                ${flagHtml}
+                <span class="text-[10px] text-slate-400 truncate max-w-[160px]">${t.keterangan || '-'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
       tbody.innerHTML = pageItems.map(t => {
@@ -4349,6 +4577,15 @@
       if (mobKpi) mobKpi.className = isKpi ? 'px-2.5 py-1 rounded-md bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-sm' : 'px-2.5 py-1 rounded-md text-slate-500';
       if (mobOpen) mobOpen.className = !isKpi ? 'px-2.5 py-1 rounded-md bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-sm' : 'px-2.5 py-1 rounded-md text-slate-500';
 
+      const botKpi = document.getElementById('botNav_KPI');
+      const botOpen = document.getElementById('botNav_OPEN');
+      if (botKpi) botKpi.className = isKpi
+        ? 'flex flex-col items-center justify-center py-1.5 rounded-xl text-red-600 dark:text-red-400 bg-red-50/80 dark:bg-red-500/15 transition'
+        : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition';
+      if (botOpen) botOpen.className = !isKpi
+        ? 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-red-600 dark:text-red-400 bg-red-50/80 dark:bg-red-500/15 transition'
+        : 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition';
+
       const titleEl = document.getElementById('topbarPageTitle');
       if (titleEl) titleEl.textContent = isKpi ? 'Dashboard KPI TTR' : 'Kawal Tiket Open';
 
@@ -4613,29 +4850,37 @@
       const br = saSummary['BRANCH PEKALONGAN'];
       const alertTotal = br.expired + br.critical;
       const navBadge = document.getElementById('navOpenAlertBadge');
+      const botBadge = document.getElementById('botOpenAlertBadge');
       if (alertTotal > 0) {
         navBadge.textContent = alertTotal;
         navBadge.classList.remove('hidden');
+        if (botBadge) { botBadge.textContent = alertTotal; botBadge.classList.remove('hidden'); }
       } else {
         navBadge.classList.add('hidden');
+        if (botBadge) botBadge.classList.add('hidden');
       }
 
-      // Render 5 Summary Cards (clickable untuk filter urgency)
+      // Render 5 Summary Cards (Reference style with circular icon badges + motion)
       const cards = [
-        { key: 'ALL',      label: 'Total Open',     val: br.total,    color: 'text-slate-900',   ring: 'ring-slate-900',   bg: 'bg-white' },
-        { key: 'EXPIRED',  label: 'Expired',        val: br.expired,  color: 'text-rose-600',    ring: 'ring-rose-600',    bg: 'bg-rose-50/50' },
-        { key: 'CRITICAL', label: 'Kritis (< 1J)',  val: br.critical, color: 'text-orange-600',  ring: 'ring-orange-500',  bg: 'bg-orange-50/50' },
-        { key: 'WARNING',  label: 'Warning (1-3J)', val: br.warning,  color: 'text-amber-600',   ring: 'ring-amber-500',   bg: 'bg-amber-50/50' },
-        { key: 'SAFE',     label: 'Aman (> 3J)',    val: br.safe,     color: 'text-emerald-600', ring: 'ring-emerald-500', bg: 'bg-emerald-50/40' }
+        { key: 'ALL',      label: 'Total Open',     val: br.total,    color: 'text-slate-900 dark:text-white', ring: 'ring-slate-900 dark:ring-white', icon: 'fa-layer-group', ibg: 'bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-200' },
+        { key: 'EXPIRED',  label: 'Expired',        val: br.expired,  color: 'text-rose-600 dark:text-rose-400', ring: 'ring-rose-600', icon: 'fa-fire', ibg: 'bg-rose-500/15 text-rose-600 dark:text-rose-400' },
+        { key: 'CRITICAL', label: 'Kritis (< 1J)',  val: br.critical, color: 'text-orange-600 dark:text-orange-400', ring: 'ring-orange-500', icon: 'fa-triangle-exclamation', ibg: 'bg-orange-500/15 text-orange-600 dark:text-orange-400' },
+        { key: 'WARNING',  label: 'Warning (1-3J)', val: br.warning,  color: 'text-amber-600 dark:text-amber-400', ring: 'ring-amber-500', icon: 'fa-clock', ibg: 'bg-amber-500/15 text-amber-600 dark:text-amber-400' },
+        { key: 'SAFE',     label: 'Aman (> 3J)',    val: br.safe,     color: 'text-emerald-600 dark:text-emerald-400', ring: 'ring-emerald-500', icon: 'fa-circle-check', ibg: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' }
       ];
 
-      document.getElementById('openCardsGrid').innerHTML = cards.map(c => {
+      document.getElementById('openCardsGrid').innerHTML = cards.map((c, idx) => {
         const active = state.openUrgencyFilter === c.key;
         return `
-          <button type="button" onclick="setOpenUrgencyFilter('${c.key}')"
-            class="text-left rounded-2xl border p-4 shadow-sm hover:shadow transition ${c.bg} ${active ? 'border-transparent ring-2 ' + c.ring : 'border-slate-200'}">
-            <div class="text-xs font-bold text-slate-500 mb-1">${c.label}</div>
-            <div class="text-2xl font-extrabold ${c.color}">${c.val}</div>
+          <button type="button" onclick="setOpenUrgencyFilter('${c.key}')" style="animation-delay:${idx * 40}ms"
+            class="stagger-card motion-card text-left rounded-2xl border bg-white dark:bg-zinc-900 p-4 shadow-sm flex items-center justify-between gap-2 ${active ? 'border-transparent ring-2 ' + c.ring : 'border-slate-200/80 dark:border-zinc-800'}">
+            <div>
+              <div class="text-[11px] font-bold text-slate-500 dark:text-zinc-400 mb-1">${c.label}</div>
+              <div class="text-2xl font-extrabold tabular-nums ${c.color}">${c.val}</div>
+            </div>
+            <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${c.ibg}">
+              <i class="fa-solid ${c.icon} text-sm"></i>
+            </div>
           </button>
         `;
       }).join('');
@@ -4701,9 +4946,49 @@
       document.getElementById('btnOpenNextPage').disabled = state.openPage >= totalPages;
 
       const tbody = document.getElementById('openTicketTableBody');
+      const mobOpenCards = document.getElementById('openTicketCardsMobile');
       if (pageItems.length === 0) {
         tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada tiket aktif sesuai filter.</td></tr>`;
+        if (mobOpenCards) mobOpenCards.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Tidak ada tiket aktif sesuai filter.</div>`;
         return;
+      }
+
+      if (mobOpenCards) {
+        mobOpenCards.innerHTML = pageItems.map(t => {
+          let cdCls = 'bg-emerald-100 text-emerald-700';
+          if (t.liveUrgency === 'EXPIRED') cdCls = 'bg-rose-600 text-white';
+          else if (t.liveUrgency === 'CRITICAL') cdCls = 'bg-orange-500 text-white';
+          else if (t.liveUrgency === 'WARNING') cdCls = 'bg-amber-100 text-amber-800';
+
+          const slaBadges = (t.slaDetails || []).map(d => `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold ${getTtrBadgeClass(d.key)}">${d.short}</span>`).join(' ');
+          return `
+            <div class="p-4 space-y-2.5 ${t.liveUrgency === 'EXPIRED' ? 'bg-rose-50/40 dark:bg-rose-950/10' : ''}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-extrabold text-xs text-slate-900 dark:text-white truncate">${t.incident} ${t.isGamas === 1 ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[9px] bg-amber-200 text-amber-900">GAMAS</span>' : ''}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">${t.sa.replace('SA ', '')} &bull; ${t.sto} &bull; <span class="font-semibold">${t.status}</span></div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums shrink-0 ${cdCls}">
+                  ${t.liveUrgency === 'CRITICAL' ? '<span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>' : ''}
+                  ${formatRemaining(t.liveRemMin)}
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-1">${slaBadges}</div>
+              <div class="text-[11px] text-slate-600 dark:text-zinc-300 grid grid-cols-2 gap-1">
+                <div class="truncate"><strong>ODP:</strong> ${formatShortOdp(t.deviceName)}</div>
+                <div class="truncate"><strong>ODC:</strong> ${t.rkInformation || '-'}</div>
+              </div>
+              <div class="text-[11px] text-slate-500 line-clamp-2">${t.symptom || t.summary || '-'}</div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[10px] text-slate-400">Exp: ${t.activeDeadlineStr || t.deadlineStr}</span>
+                <button type="button" onclick="copyOpenOrderTicket('${t.incident.replace(/'/g, "\\'")}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-red-600 text-white text-[11px] font-bold shadow-sm">
+                  <i class="fa-regular fa-copy"></i> Copy Order
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
       tbody.innerHTML = pageItems.map(t => {
@@ -4715,7 +5000,7 @@
           rowBg = 'bg-rose-50 hover:bg-rose-100/70';
           stickyBg = 'bg-rose-50 group-hover:bg-rose-100/70';
         } else if (t.liveUrgency === 'CRITICAL') {
-          cdCls = 'bg-orange-500 text-white animate-pulse';
+          cdCls = 'bg-orange-500 text-white';
           rowBg = 'bg-orange-50 hover:bg-orange-100/70';
           stickyBg = 'bg-orange-50 group-hover:bg-orange-100/70';
         } else if (t.liveUrgency === 'WARNING') {
@@ -4759,7 +5044,8 @@
             </td>
             <td class="py-3 px-3 whitespace-nowrap font-semibold text-slate-700">${t.activeDeadlineStr || t.deadlineStr}</td>
             <td class="py-3 px-3 text-center whitespace-nowrap">
-              <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold ${cdCls}">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums ${cdCls}">
+                ${t.liveUrgency === 'CRITICAL' ? '<span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span></span>' : ''}
                 ${formatRemaining(t.liveRemMin)}
               </span>
             </td>
