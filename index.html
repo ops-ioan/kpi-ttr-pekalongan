@@ -23,7 +23,33 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     html { scroll-behavior: smooth; }
-    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    :root {
+      --background: 0 0% 98%;
+      --foreground: 240 10% 3.9%;
+      --card: 0 0% 100%;
+      --card-foreground: 240 10% 3.9%;
+      --muted: 240 4.8% 95.9%;
+      --muted-foreground: 240 3.8% 46.1%;
+      --border: 240 5.9% 90%;
+      --ring: 240 5.9% 10%;
+      --radius: 0.75rem;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: hsl(var(--background));
+      color: hsl(var(--foreground));
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    /* shadcn/ui clean card, border & focus ring refinements */
+    section.bg-white, .shadcn-card {
+      background-color: hsl(var(--card));
+      border-color: hsl(var(--border));
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+    }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid hsl(var(--ring));
+      outline-offset: 1px;
+    }
     .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -525,7 +551,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="text" id="ticketSearch" oninput="renderTicketTable()" onblur="flushDeferredTableRenders()" placeholder="Cari No Tiket / STO..."
+              <input type="text" id="ticketSearch" oninput="renderTicketTable()" onblur="flushDeferredTableRenders()" placeholder="Cari Tiket / STO / DP / ODC..."
                 class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 w-44 sm:w-52">
             </div>
 
@@ -554,6 +580,7 @@
                 <th class="py-3 px-4 font-bold">No Tiket</th>
                 <th class="py-3 px-3 font-bold">Open / Resolve</th>
                 <th class="py-3 px-3 font-bold">SA / STO</th>
+                <th class="py-3 px-3 font-bold">DP / ODC</th>
                 <th class="py-3 px-3 font-bold">KPI &amp; Status</th>
                 <th class="py-3 px-3 font-bold">Gamas</th>
                 <th class="py-3 px-3 font-bold">Flag Keterangan</th>
@@ -629,6 +656,7 @@
                   <th class="py-3 px-3 text-center font-bold text-amber-600">Warning (1-3J)</th>
                   <th class="py-3 px-3 text-center font-bold text-emerald-600">Aman (&gt;3J)</th>
                   <th class="py-3 px-3 text-center font-bold text-slate-800">Total Open</th>
+                  <th class="py-3 px-3 text-center font-bold text-sky-600">Closed</th>
                 </tr>
               </thead>
               <tbody id="openSaMatrixBody" class="divide-y divide-slate-100"></tbody>
@@ -844,6 +872,7 @@
           <button type="button" onclick="setOpenModalFilter('CRITICAL')" id="btnOm_CRITICAL" class="px-2.5 py-1 rounded-md text-slate-600">Kritis</button>
           <button type="button" onclick="setOpenModalFilter('WARNING')" id="btnOm_WARNING" class="px-2.5 py-1 rounded-md text-slate-600">Warning</button>
           <button type="button" onclick="setOpenModalFilter('SAFE')" id="btnOm_SAFE" class="px-2.5 py-1 rounded-md text-slate-600">Aman</button>
+          <button type="button" onclick="setOpenModalFilter('CLOSED')" id="btnOm_CLOSED" class="px-2.5 py-1 rounded-md text-slate-600">Closed</button>
         </div>
 
         <button type="button" onclick="copyOpenDetailList()"
@@ -860,8 +889,9 @@
               <th class="py-2.5 px-4 font-bold">SA / STO</th>
               <th class="py-2.5 px-3 font-bold">Nomor Tiket</th>
               <th class="py-2.5 px-3 font-bold">Status</th>
+              <th class="py-2.5 px-3 font-bold">ODP / ODC</th>
               <th class="py-2.5 px-3 font-bold">Jenis TTR</th>
-              <th class="py-2.5 px-3 font-bold">Waktu Expired</th>
+              <th class="py-2.5 px-3 font-bold">Waktu Expired / Resolve</th>
               <th class="py-2.5 px-3 text-center font-bold">Sisa Waktu</th>
             </tr>
           </thead>
@@ -1398,6 +1428,8 @@
             isGamas,
             kpis: matchedKpis,
             hasNotComply: matchedKpis.some(k => k.comply === 0),
+            dp: String(row.dp || row.odp || row.device_name || '').trim(),
+            odc: String(row.odc || row.rk_information || '').trim(),
             flagKeterangan: String(row.flag_keterangan || '').trim(),
             keterangan: String(row.keterangan || '').trim()
           });
@@ -1491,6 +1523,8 @@
               isGamas,
               kpis: matchedKpis,
               hasNotComply: matchedKpis.some(k => k.comply === 0),
+              dp: String(row.device_name || '').trim(),
+              odc: String(row.rk_information || '').trim(),
               flagKeterangan: '',
               keterangan: symptom
             });
@@ -1557,7 +1591,10 @@
     }
 
     async function fetchInseraOpenDataDirect() {
-      const rows = await sbFetchAllDirect('insera_open');
+      const [rows, liveRows] = await Promise.all([
+        sbFetchAllDirect('insera_open'),
+        sbFetchAllDirect('insera_live')
+      ]);
       if (!rows || rows.length === 0) {
         return { success: true, empty: true, message: 'Belum ada data tiket aktif.' };
       }
@@ -1567,13 +1604,25 @@
       const tickets = [];
       const saSummary = {};
       const areas = [...CLIENT_RULES.SA_LIST, 'BRANCH PEKALONGAN'];
-      areas.forEach(a => saSummary[a] = { expired: 0, critical: 0, warning: 0, safe: 0, total: 0 });
+      areas.forEach(a => saSummary[a] = { expired: 0, critical: 0, warning: 0, safe: 0, total: 0, closed: 0 });
+
+      const closedList = (state.openData.closedTodayTickets || []).filter(t => {
+        if (state.openGamasFilter === 'NON_GAMAS' && t.isGamas !== 0) return false;
+        if (state.openGamasFilter === 'GAMAS' && t.isGamas !== 1) return false;
+        if (state.openKpiFilter !== 'ALL' && !(t.slaDetails || []).some(d => d.key === state.openKpiFilter)) return false;
+        return true;
+      });
+      closedList.forEach(t => {
+        [t.sa, 'BRANCH PEKALONGAN'].forEach(a => {
+          if (saSummary[a]) saSummary[a].closed += 1;
+        });
+      });
 
       const slaMap = {
-        HVC_DIAMOND:  { key: 'DIAMOND_3H',  hours: 3,  short: 'TTR 3J Diamond' },
-        HVC_PLATINUM: { key: 'PLATINUM_6H', hours: 6,  short: 'TTR 6J Platinum' },
-        HVC_GOLD:     { key: 'GOLD_12H',    hours: 12, short: 'TTR 12J Gold' },
-        REGULER:      { key: 'REGULER_24H', hours: 24, short: 'TTR 24J Reguler' }
+        HVC_DIAMOND:  { key: 'DIAMOND_3H',  hours: 3,  short: '3J Diamond' },
+        HVC_PLATINUM: { key: 'PLATINUM_6H', hours: 6,  short: '6J Platinum' },
+        HVC_GOLD:     { key: 'GOLD_12H',    hours: 12, short: '12J Gold' },
+        REGULER:      { key: 'REGULER_24H', hours: 24, short: '24J Reguler' }
       };
 
       rows.forEach(row => {
@@ -1607,7 +1656,7 @@
         const slaTargets = [];
         if (bookingDt) {
           const dlMs = bookingDt.getTime() + (3 * 3600000);
-          slaTargets.push({ key: 'MANJA_3H', short: 'TTR 3J Manja', deadlineMs: dlMs, deadlineStr: formatDateStrClient(new Date(dlMs)) });
+          slaTargets.push({ key: 'MANJA_3H', short: '3J Manja', deadlineMs: dlMs, deadlineStr: formatDateStrClient(new Date(dlMs)) });
         }
         if (reportedDt && slaMap[custType]) {
           const dlMs = reportedDt.getTime() + (slaMap[custType].hours * 3600000);
@@ -1667,6 +1716,49 @@
       });
 
       tickets.sort((a, b) => a.remainingMinutes - b.remainingMinutes);
+
+      // Tiket yang Close Hari Ini dari insera_live
+      const todayParts = getDatePartsClient(new Date(nowMs));
+      const closedTodayTickets = [];
+      (liveRows || []).forEach(row => {
+        const incident = String(row.incident || '').trim();
+        if (!incident) return;
+        const symptom = String(row.symptom || '').trim();
+        if (isInseraSymptomExcludedClient(symptom)) return;
+        const resolveDt = parseDateTimeClient(row.resolve_date);
+        const rParts = getDatePartsClient(resolveDt);
+        if (!rParts || !todayParts) return;
+        if (rParts.year !== todayParts.year || rParts.month !== todayParts.month || rParts.day !== todayParts.day) return;
+
+        const workzone = String(row.workzone || '').trim().toUpperCase();
+        const sa = CLIENT_RULES.WORKZONE_MAP[workzone];
+        if (!sa) return;
+
+        const gamasId = String(row.ticket_id_gamas || '').trim();
+        const isGamas = (gamasId !== '' && gamasId.toLowerCase() !== 'null' && gamasId !== '-') ? 1 : 0;
+        const custType = String(row.customer_type || '').trim().toUpperCase();
+        const reportedDt = parseDateTimeClient(row.reported_date);
+        const bookingDt = parseDateTimeClient(row.booking_date);
+
+        const slaDetails = [];
+        if (bookingDt) slaDetails.push({ key: 'MANJA_3H', short: '3J Manja' });
+        if (slaMap[custType]) slaDetails.push({ key: slaMap[custType].key, short: slaMap[custType].short });
+
+        closedTodayTickets.push({
+          incident,
+          status: 'CLOSED',
+          sa,
+          sto: workzone,
+          isGamas,
+          reportedDate: formatDateStrClient(reportedDt) || '-',
+          resolveDate: formatDateStrClient(resolveDt) || '-',
+          slaDetails,
+          deviceName: String(row.device_name || '').trim(),
+          rkInformation: String(row.rk_information || '').trim(),
+          symptom
+        });
+      });
+
       return {
         success: true,
         empty: false,
@@ -1674,7 +1766,8 @@
         latestUpdatedMs,
         saList: CLIENT_RULES.SA_LIST,
         saSummary,
-        tickets
+        tickets,
+        closedTodayTickets
       };
     }
 
@@ -1696,6 +1789,8 @@
         COMPLY12: h.indexOf('COMPLY12'),
         COMPLY24: h.indexOf('COMPLY24'),
         COMPLY3_MANJA: h.indexOf('COMPLY3_MANJA'),
+        DP: h.indexOf('DP') > -1 ? h.indexOf('DP') : (h.indexOf('ODP') > -1 ? h.indexOf('ODP') : h.indexOf('DEVICE_NAME')),
+        ODC: h.indexOf('ODC') > -1 ? h.indexOf('ODC') : h.indexOf('RK_INFORMATION'),
         FLAG_KETERANGAN: h.indexOf('FLAG KETERANGAN'),
         KETERANGAN: h.indexOf('KETERANGAN')
       };
@@ -1721,6 +1816,8 @@
           comply12: idx.COMPLY12 > -1 ? String(row[idx.COMPLY12] ?? '').trim() : '',
           comply24: idx.COMPLY24 > -1 ? String(row[idx.COMPLY24] ?? '').trim() : '',
           comply3_manja: idx.COMPLY3_MANJA > -1 ? String(row[idx.COMPLY3_MANJA] ?? '').trim() : '',
+          dp: idx.DP > -1 ? String(row[idx.DP] || '').trim() : '',
+          odc: idx.ODC > -1 ? String(row[idx.ODC] || '').trim() : '',
           flag_keterangan: idx.FLAG_KETERANGAN > -1 ? String(row[idx.FLAG_KETERANGAN] || '').trim() : '',
           keterangan: idx.KETERANGAN > -1 ? String(row[idx.KETERANGAN] || '').trim() : ''
         });
@@ -1771,7 +1868,9 @@
             workzone: idx.WORKZONE > -1 ? String(row[idx.WORKZONE] || '').trim().toUpperCase() : '',
             customer_type: idx.CUSTOMER_TYPE > -1 ? String(row[idx.CUSTOMER_TYPE] || '').trim().toUpperCase() : '',
             symptom: idx.SYMPTOM > -1 ? String(row[idx.SYMPTOM] || '').trim() : '',
-            ticket_id_gamas: idx.TICKET_ID_GAMAS > -1 ? String(row[idx.TICKET_ID_GAMAS] || '').trim() : ''
+            ticket_id_gamas: idx.TICKET_ID_GAMAS > -1 ? String(row[idx.TICKET_ID_GAMAS] || '').trim() : '',
+            device_name: idx.DEVICE_NAME > -1 ? String(row[idx.DEVICE_NAME] || '').trim() : '',
+            rk_information: idx.RK_INFORMATION > -1 ? String(row[idx.RK_INFORMATION] || '').trim() : ''
           });
         } else if (CLIENT_RULES.OPEN_STATUSES.includes(rawStatus)) {
           if (seenOpen[inc]) return;
@@ -3712,7 +3811,7 @@
           if (tFlag !== state.ticketFlagFilter) return false;
         }
         if (q) {
-          const hay = `${t.troubleNo} ${t.sto} ${t.sa} ${t.source} ${t.flagKeterangan} ${t.keterangan}`.toLowerCase();
+          const hay = `${t.troubleNo} ${t.sto} ${t.sa} ${t.dp || ''} ${t.odc || ''} ${t.source} ${t.flagKeterangan} ${t.keterangan}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -3734,7 +3833,7 @@
 
       const tbody = document.getElementById('ticketTableBody');
       if (pageItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Tidak ada tiket sesuai filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada tiket sesuai filter.</td></tr>`;
         return;
       }
 
@@ -3771,6 +3870,10 @@
             <td class="py-3 px-3 whitespace-nowrap">
               <div class="font-semibold text-slate-700">${t.sa.replace('SA ', '')}</div>
               <div class="text-[10px] text-slate-400">STO: ${t.sto}</div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <div class="font-semibold text-slate-700 max-w-[140px] truncate" data-tip="${t.dp || '-'}">${formatShortOdp(t.dp)}</div>
+              <div class="text-[10px] text-slate-400 max-w-[140px] truncate" data-tip="${t.odc || '-'}">ODC: ${t.odc || '-'}</div>
             </td>
             <td class="py-3 px-3">${kpiBadges}</td>
             <td class="py-3 px-3">
@@ -4200,12 +4303,12 @@
     }
 
     const OPEN_KPI_TABS = [
-      { key: 'ALL',         label: 'Semua TTR' },
-      { key: 'MANJA_3H',    label: 'TTR 3J Manja' },
-      { key: 'DIAMOND_3H',  label: 'TTR 3J Diamond' },
-      { key: 'PLATINUM_6H', label: 'TTR 6J Platinum' },
-      { key: 'GOLD_12H',    label: 'TTR 12J Gold' },
-      { key: 'REGULER_24H', label: 'TTR 24J Reguler' }
+      { key: 'ALL',         label: 'Semua' },
+      { key: 'MANJA_3H',    label: '3J Manja' },
+      { key: 'DIAMOND_3H',  label: '3J Diamond' },
+      { key: 'PLATINUM_6H', label: '6J Platinum' },
+      { key: 'GOLD_12H',    label: '12J Gold' },
+      { key: 'REGULER_24H', label: '24J Reguler' }
     ];
 
     function setOpenKpiFilter(kpiKey) {
@@ -4374,6 +4477,7 @@
             ${mkCell(d.warning, 'WARNING', isBranch ? 'text-amber-400' : 'text-amber-600')}
             ${mkCell(d.safe, 'SAFE', isBranch ? 'text-emerald-400' : 'text-emerald-600')}
             ${mkCell(d.total, 'ALL', isBranch ? 'text-white' : 'text-slate-900')}
+            ${mkCell(d.closed, 'CLOSED', isBranch ? 'text-sky-400' : 'text-sky-600')}
           </tr>
         `;
       }).join('');
@@ -4493,11 +4597,20 @@
       const scopedList = getKpiScopedOpenTickets(gamasList);
       const items = scopedList.filter(t => (area === 'BRANCH PEKALONGAN' || t.sa === area));
 
+      const closedItems = (state.openData.closedTodayTickets || []).filter(t => {
+        if (area !== 'BRANCH PEKALONGAN' && t.sa !== area) return false;
+        if (state.openGamasFilter === 'NON_GAMAS' && t.isGamas !== 0) return false;
+        if (state.openGamasFilter === 'GAMAS' && t.isGamas !== 1) return false;
+        if (state.openKpiFilter !== 'ALL' && !(t.slaDetails || []).some(d => d.key === state.openKpiFilter)) return false;
+        return true;
+      });
+
       state.openModal = {
         area: area,
         urgency: urgency || 'ALL',
         kpiKey: state.openKpiFilter,
-        items: items
+        items: items,
+        closedItems: closedItems
       };
 
       const activeTabObj = OPEN_KPI_TABS.find(x => x.key === state.openKpiFilter) || OPEN_KPI_TABS[0];
@@ -4511,29 +4624,33 @@
 
     function setOpenModalFilter(urg) {
       state.openModal.urgency = urg;
-      const items = state.openModal.items;
+      const items = state.openModal.items || [];
+      const closedItems = state.openModal.closedItems || [];
 
       const counts = {
         ALL: items.length,
         EXPIRED: items.filter(x => x.liveUrgency === 'EXPIRED').length,
         CRITICAL: items.filter(x => x.liveUrgency === 'CRITICAL').length,
         WARNING: items.filter(x => x.liveUrgency === 'WARNING').length,
-        SAFE: items.filter(x => x.liveUrgency === 'SAFE').length
+        SAFE: items.filter(x => x.liveUrgency === 'SAFE').length,
+        CLOSED: closedItems.length
       };
 
       const labels = {
-        ALL: 'Semua', EXPIRED: 'Expired', CRITICAL: 'Kritis', WARNING: 'Warning', SAFE: 'Aman'
+        ALL: 'Semua', EXPIRED: 'Expired', CRITICAL: 'Kritis', WARNING: 'Warning', SAFE: 'Aman', CLOSED: 'Closed'
       };
       const activeColors = {
         ALL: 'bg-white text-slate-800 shadow-sm',
         EXPIRED: 'bg-white text-rose-600 shadow-sm',
         CRITICAL: 'bg-white text-orange-600 shadow-sm',
         WARNING: 'bg-white text-amber-600 shadow-sm',
-        SAFE: 'bg-white text-emerald-600 shadow-sm'
+        SAFE: 'bg-white text-emerald-600 shadow-sm',
+        CLOSED: 'bg-white text-sky-600 shadow-sm'
       };
 
-      ['ALL', 'EXPIRED', 'CRITICAL', 'WARNING', 'SAFE'].forEach(k => {
+      ['ALL', 'EXPIRED', 'CRITICAL', 'WARNING', 'SAFE', 'CLOSED'].forEach(k => {
         const btn = document.getElementById('btnOm_' + k);
+        if (!btn) return;
         btn.textContent = `${labels[k]} (${counts[k]})`;
         btn.className = k === urg
           ? `px-2.5 py-1 rounded-md ${activeColors[k]}`
@@ -4544,8 +4661,9 @@
     }
 
     function getOpenModalFilteredList() {
-      const { items, urgency } = state.openModal;
-      return items.filter(t => urgency === 'ALL' || t.liveUrgency === urgency);
+      const { items, closedItems, urgency } = state.openModal;
+      if (urgency === 'CLOSED') return closedItems || [];
+      return (items || []).filter(t => urgency === 'ALL' || t.liveUrgency === urgency);
     }
 
     function getTicketTtrLabelForCopy(t) {
@@ -4563,14 +4681,19 @@
       const tbody = document.getElementById('openModalBody');
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada tiket.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada tiket.</td></tr>`;
         return;
       }
+
+      const isClosedView = state.openModal.urgency === 'CLOSED';
 
       tbody.innerHTML = list.map(t => {
         let cdCls = 'bg-emerald-100 text-emerald-700';
         let rowBg = 'hover:bg-slate-50';
-        if (t.liveUrgency === 'EXPIRED') {
+        if (isClosedView) {
+          cdCls = 'bg-sky-100 text-sky-700';
+          rowBg = 'bg-sky-50/30 hover:bg-sky-50/70';
+        } else if (t.liveUrgency === 'EXPIRED') {
           cdCls = 'bg-rose-600 text-white';
           rowBg = 'bg-rose-50/50 hover:bg-rose-50';
         } else if (t.liveUrgency === 'CRITICAL') {
@@ -4584,12 +4707,16 @@
           NEW: 'bg-sky-100 text-sky-700',
           DRAFT: 'bg-slate-200 text-slate-700',
           ANALYSIS: 'bg-indigo-100 text-indigo-700',
-          BACKEND: 'bg-purple-100 text-purple-700'
+          BACKEND: 'bg-purple-100 text-purple-700',
+          CLOSED: 'bg-emerald-100 text-emerald-700'
         }[t.status] || 'bg-slate-100 text-slate-700';
 
         const slaBadges = (t.slaDetails || []).map(d => `
           <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold mr-1 mb-0.5 ${getTtrBadgeClass(d.key)}">${d.short}</span>
         `).join('');
+
+        const timePrimary = isClosedView ? (t.resolveDate || '-') : (t.activeDeadlineStr || t.deadlineStr || '-');
+        const statusPillText = isClosedView ? 'CLOSED' : formatRemaining(t.liveRemMin);
 
         return `
           <tr class="${rowBg}">
@@ -4601,14 +4728,18 @@
             <td class="py-2.5 px-3 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded text-[10px] font-bold ${stColor}">${t.status}</span>
             </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="font-semibold text-slate-700 max-w-[140px] truncate" data-tip="${t.deviceName || '-'}">${formatShortOdp(t.deviceName)}</div>
+              <div class="text-[10px] text-slate-400 max-w-[140px] truncate" data-tip="${t.rkInformation || '-'}">ODC: ${t.rkInformation || '-'}</div>
+            </td>
             <td class="py-2.5 px-3">${slaBadges}</td>
             <td class="py-2.5 px-3 whitespace-nowrap text-slate-600">
-              <div class="font-semibold text-slate-700">${t.activeDeadlineStr || t.deadlineStr}</div>
+              <div class="font-semibold text-slate-700">${timePrimary}</div>
               <div class="text-[10px] text-slate-400">R: ${t.reportedDate || '-'}</div>
             </td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
               <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${cdCls}">
-                ${formatRemaining(t.liveRemMin)}
+                ${statusPillText}
               </span>
             </td>
           </tr>
