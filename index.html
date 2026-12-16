@@ -1606,18 +1606,6 @@
       const areas = [...CLIENT_RULES.SA_LIST, 'BRANCH PEKALONGAN'];
       areas.forEach(a => saSummary[a] = { expired: 0, critical: 0, warning: 0, safe: 0, total: 0, closed: 0 });
 
-      const closedList = (state.openData.closedTodayTickets || []).filter(t => {
-        if (state.openGamasFilter === 'NON_GAMAS' && t.isGamas !== 0) return false;
-        if (state.openGamasFilter === 'GAMAS' && t.isGamas !== 1) return false;
-        if (state.openKpiFilter !== 'ALL' && !(t.slaDetails || []).some(d => d.key === state.openKpiFilter)) return false;
-        return true;
-      });
-      closedList.forEach(t => {
-        [t.sa, 'BRANCH PEKALONGAN'].forEach(a => {
-          if (saSummary[a]) saSummary[a].closed += 1;
-        });
-      });
-
       const slaMap = {
         HVC_DIAMOND:  { key: 'DIAMOND_3H',  hours: 3,  short: '3J Diamond' },
         HVC_PLATINUM: { key: 'PLATINUM_6H', hours: 6,  short: '6J Platinum' },
@@ -4408,7 +4396,19 @@
       const baseList = getKpiScopedOpenTickets(gamasList);
       const saSummary = {};
       const areas = [...state.openData.saList, 'BRANCH PEKALONGAN'];
-      areas.forEach(a => saSummary[a] = { expired: 0, critical: 0, warning: 0, safe: 0, total: 0 });
+      areas.forEach(a => saSummary[a] = { expired: 0, critical: 0, warning: 0, safe: 0, total: 0, closed: 0 });
+
+      const closedList = (state.openData.closedTodayTickets || []).filter(t => {
+        if (state.openGamasFilter === 'NON_GAMAS' && t.isGamas !== 0) return false;
+        if (state.openGamasFilter === 'GAMAS' && t.isGamas !== 1) return false;
+        if (state.openKpiFilter !== 'ALL' && !(t.slaDetails || []).some(d => d.key === state.openKpiFilter)) return false;
+        return true;
+      });
+      closedList.forEach(t => {
+        [t.sa, 'BRANCH PEKALONGAN'].forEach(a => {
+          if (saSummary[a]) saSummary[a].closed += 1;
+        });
+      });
 
       baseList.forEach(t => {
         [t.sa, 'BRANCH PEKALONGAN'].forEach(a => {
@@ -4793,11 +4793,12 @@
         return;
       }
 
-      const lines = ['SA | NOMOR TIKET | JENIS TTR | SISA WAKTU'];
+      const isClosedView = state.openModal.urgency === 'CLOSED';
+      const lines = [isClosedView ? 'SA | NOMOR TIKET | JENIS TTR | WAKTU RESOLVE' : 'SA | NOMOR TIKET | JENIS TTR | SISA WAKTU'];
       list.forEach(t => {
         const ttrLabel = getTicketTtrLabelForCopy(t);
-        const sisa = formatRemaining(t.liveRemMin);
-        lines.push(`${t.sa} | ${t.incident} | ${ttrLabel} | ${sisa}`);
+        const infoCol = isClosedView ? (t.resolveDate || '-') : formatRemaining(t.liveRemMin);
+        lines.push(`${t.sa} | ${t.incident} | ${ttrLabel} | ${infoCol}`);
       });
 
       copyTextToClipboard(lines.join('\n'))
