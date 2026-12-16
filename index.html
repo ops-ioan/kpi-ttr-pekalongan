@@ -9,6 +9,7 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
   <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <!-- Chart.js -->
@@ -103,6 +104,72 @@
       transition: opacity 0.14s ease, transform 0.14s ease;
     }
     #customTooltip.show { opacity: 1; transform: translateY(0); }
+
+    /* Dual-State Collapsible Sidebar (Strictly centered when collapsed) */
+    #appSidebar {
+      width: 256px;
+      transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #appSidebar.is-collapsed {
+      width: 76px;
+    }
+    #appSidebar.is-collapsed .sb-hide {
+      display: none !important;
+    }
+    #appSidebar.is-collapsed .sb-header {
+      justify-content: center !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    #appSidebar.is-collapsed .sb-nav-item {
+      justify-content: center !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      gap: 0 !important;
+    }
+    #appSidebar.is-collapsed .sb-footer-inner {
+      justify-content: center !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    .sb-nav-item {
+      position: relative;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .sb-nav-item.active-item {
+      background-color: rgba(220, 38, 38, 0.08);
+      color: #dc2626;
+      font-weight: 700;
+    }
+    .dark .sb-nav-item.active-item {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+    }
+    .sb-nav-item.active-item::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 20%;
+      height: 60%;
+      width: 3px;
+      border-radius: 9999px 0 0 9999px;
+      background-color: #dc2626;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Clean Dark Mode overrides for existing shadcn cards */
+    .dark body { background-color: #09090b; color: #f4f4f5; }
+    .dark section.bg-white, .dark .bg-white { background-color: #18181b; border-color: #27272a; color: #f4f4f5; }
+    .dark .bg-slate-50 { background-color: #27272a; color: #e4e4e7; }
+    .dark .bg-slate-100 { background-color: #27272a; color: #e4e4e7; }
+    .dark .border-slate-200, .dark .border-slate-100 { border-color: #27272a; }
+    .dark .text-slate-800, .dark .text-slate-900 { color: #f4f4f5; }
+    .dark .text-slate-700, .dark .text-slate-600 { color: #d4d4d8; }
+    .dark .text-slate-500, .dark .text-slate-400 { color: #a1a1aa; }
+    .dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #27272a; }
+    .dark .tab-inactive { background-color: #18181b; color: #a1a1aa; border-color: #27272a; }
+    .dark .tab-inactive:hover { background-color: #27272a; color: #ffffff; }
+    .dark .tab-active { background-color: #f4f4f5; color: #09090b; }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
@@ -167,126 +234,191 @@
     </div>
   </div>
 
-  <!-- TOP NAVBAR -->
-  <header class="bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-sm sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-        <!-- Brand + Menu Switcher -->
-        <div class="flex flex-wrap items-center justify-between xl:justify-start gap-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center shadow-md shrink-0">
-              <i class="fa-solid fa-chart-line text-white text-lg"></i>
+  <!-- APP SHELL: SIDEBAR (DESKTOP) + TOP BAR + MAIN -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- DESKTOP COLLAPSIBLE SIDEBAR -->
+    <aside id="appSidebar" class="hidden lg:flex flex-col shrink-0 bg-white dark:bg-zinc-900 border-r border-slate-200 dark:border-zinc-800 sticky top-0 h-screen z-30 select-none">
+      <!-- Sidebar Header: Logo Favicon + Collapse Toggle -->
+      <div class="sb-header h-16 px-4 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800">
+        <button type="button" onclick="toggleDesktopSidebar()" class="flex items-center gap-2.5 min-w-0 group" data-tip="Perluas / Perkecil Sidebar">
+          <img src="https://sirnqljjoyxbpsuxwhpc.supabase.co/storage/v1/object/public/favicon/favicon_ttr_assurance.png" alt="Logo" class="w-9 h-9 rounded-xl object-contain bg-slate-50 dark:bg-zinc-800 p-1 border border-slate-200 dark:border-zinc-700 shrink-0 shadow-sm">
+          <div class="sb-hide text-left truncate">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">KPI TTR</span>
+              <span id="realtimeBadge" class="hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>LIVE
+              </span>
             </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">KPI TTR</h1>
-                <span id="realtimeBadge" class="hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>LIVE
-                </span>
-              </div>
-              <p class="text-[11px] text-slate-400">Branch Pekalongan</p>
-            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5 truncate">Branch Pekalongan</p>
           </div>
+        </button>
+        <button type="button" onclick="toggleDesktopSidebar()" class="sb-hide w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 transition" data-tip="Perkecil Sidebar">
+          <i class="fa-solid fa-bars text-sm"></i>
+        </button>
+      </div>
 
-          <nav class="inline-flex bg-slate-800 p-1 rounded-xl border border-slate-700 text-xs font-bold">
+      <!-- Sidebar Navigation -->
+      <div class="flex-1 overflow-y-auto custom-scroll py-4 px-2.5 space-y-5">
+        <div>
+          <div class="sb-hide px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Monitoring</div>
+          <nav class="space-y-1">
             <button type="button" onclick="switchMainMenu('KPI')" id="menuBtn_KPI"
-              class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow transition flex items-center gap-1.5">
-              <i class="fa-solid fa-gauge-high text-red-600"></i> KPI TTR
+              class="sb-nav-item active-item w-full h-10 px-3 rounded-xl flex items-center gap-3 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800"
+              data-tip="Dashboard KPI TTR">
+              <i class="fa-solid fa-gauge-high w-5 text-center text-sm shrink-0"></i>
+              <span class="sb-hide truncate">KPI TTR</span>
             </button>
             <button type="button" onclick="switchMainMenu('OPEN')" id="menuBtn_OPEN"
-              class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5">
-              <i class="fa-solid fa-stopwatch text-amber-400"></i> Kawal Open
-              <span id="navOpenAlertBadge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">0</span>
-            </button>
-            <button type="button" onclick="handleAuthLogout()" id="btnAuthLogout"
-              class="hidden px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-rose-300 hover:bg-slate-700/70 transition flex items-center gap-1"
-              data-tip="Keluar / Logout">
-              <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+              class="sb-nav-item w-full h-10 px-3 rounded-xl flex items-center gap-3 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800"
+              data-tip="Kawal Tiket Open">
+              <i class="fa-solid fa-stopwatch w-5 text-center text-sm shrink-0"></i>
+              <span class="sb-hide flex-1 text-left truncate">Kawal Open</span>
+              <span id="navOpenAlertBadge" class="sb-hide hidden px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white tabular-nums">0</span>
             </button>
           </nav>
         </div>
 
-        <!-- Controls KPI -->
-        <div id="navControlsKPI" class="flex flex-wrap items-center gap-2">
-          <!-- Custom Dropdown Periode -->
-          <div class="relative" id="periodDropdownWrap">
-            <button type="button" onclick="toggleDropdown('periodMenu')"
-              class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 rounded-lg text-xs font-semibold transition">
-              <i class="fa-regular fa-calendar text-red-400"></i>
-              <span id="selectedPeriodLabel">Dec'26</span>
-              <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+        <div>
+          <div class="sb-hide px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Data &amp; Upload</div>
+          <nav class="space-y-1">
+            <button type="button" onclick="openUploadModal('WSA')"
+              class="sb-nav-item w-full h-10 px-3 rounded-xl flex items-center gap-3 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800"
+              data-tip="Upload Data WSA">
+              <i class="fa-solid fa-file-excel w-5 text-center text-sm text-emerald-600 shrink-0"></i>
+              <span class="sb-hide truncate">Upload Data</span>
             </button>
-            <div id="periodMenu" class="hidden absolute left-0 sm:right-0 sm:left-auto mt-1.5 w-40 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1 z-40 max-h-64 overflow-y-auto custom-scroll"></div>
-          </div>
-
-          <!-- Segmented Filter GAMAS / NON GAMAS / ALL -->
-          <div class="inline-flex bg-slate-800 p-1 rounded-lg border border-slate-700 text-xs font-semibold">
-            <button type="button" onclick="setGamasMode('NON_GAMAS')" id="btnMode_NON_GAMAS"
-              class="px-2.5 py-1.5 rounded-md transition text-slate-300 hover:text-white">Non Gamas</button>
-            <button type="button" onclick="setGamasMode('GAMAS')" id="btnMode_GAMAS"
-              class="px-2.5 py-1.5 rounded-md transition text-slate-300 hover:text-white">Gamas</button>
-            <button type="button" onclick="setGamasMode('ALL')" id="btnMode_ALL"
-              class="px-2.5 py-1.5 rounded-md transition bg-red-600 text-white">All</button>
-          </div>
-
-          <!-- Toggle Prognosa Live INSERA -->
-          <button type="button" onclick="togglePrognosa()" id="btnPrognosaToggle"
-            class="flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 px-3 py-2 rounded-lg text-xs font-semibold transition"
-            data-tip="Tampilkan prognosa hari berjalan">
-            <span id="prognosaDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="prognosaLabel">Prognosa: ON</span>
-          </button>
-
-          <!-- Upload WSA ASR -->
-          <button type="button" onclick="openUploadModal('WSA')"
-            class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 px-3 py-2 rounded-lg text-xs font-semibold transition shadow">
-            <i class="fa-solid fa-file-excel"></i>
-            <span class="hidden sm:inline">Upload Data</span>
-          </button>
-
-          <!-- Upload INSERA Live -->
-          <button type="button" onclick="openUploadModal('INSERA_UNIFIED')"
-            class="flex items-center gap-1.5 bg-amber-600 hover:bg-amber-500 px-3 py-2 rounded-lg text-xs font-semibold transition shadow">
-            <i class="fa-solid fa-bolt"></i>
-            <span class="hidden sm:inline">Upload Live</span>
-          </button>
-
-          <!-- Refresh -->
-          <button type="button" onclick="loadDashboard()"
-            class="flex items-center justify-center bg-slate-800 hover:bg-slate-700 border border-slate-700 w-9 h-9 rounded-lg text-xs transition"
-            data-tip="Muat ulang">
-            <i class="fa-solid fa-rotate"></i>
-          </button>
+            <button type="button" onclick="openUploadModal('INSERA_UNIFIED')"
+              class="sb-nav-item w-full h-10 px-3 rounded-xl flex items-center gap-3 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800"
+              data-tip="Upload Live INSERA">
+              <i class="fa-solid fa-bolt w-5 text-center text-sm text-amber-500 shrink-0"></i>
+              <span class="sb-hide truncate">Upload Live</span>
+            </button>
+          </nav>
         </div>
+      </div>
 
-        <!-- Controls KAWAL OPEN -->
-        <div id="navControlsOPEN" class="hidden flex-wrap items-center gap-2">
-          <div class="inline-flex bg-slate-800 p-1 rounded-lg border border-slate-700 text-xs font-semibold">
-            <button type="button" onclick="setOpenGamasFilter('NON_GAMAS')" id="btnOpenGamas_NON_GAMAS"
-              class="px-2.5 py-1.5 rounded-md transition text-slate-300 hover:text-white">Non Gamas</button>
-            <button type="button" onclick="setOpenGamasFilter('GAMAS')" id="btnOpenGamas_GAMAS"
-              class="px-2.5 py-1.5 rounded-md transition text-slate-300 hover:text-white">Gamas</button>
-            <button type="button" onclick="setOpenGamasFilter('ALL')" id="btnOpenGamas_ALL"
-              class="px-2.5 py-1.5 rounded-md transition bg-red-600 text-white">All</button>
+      <!-- Sidebar Footer: Profile Login Only (No Supabase Sync Card) -->
+      <div class="p-3 border-t border-slate-100 dark:border-zinc-800">
+        <div class="sb-footer-inner flex items-center justify-between gap-2.5 px-1.5 py-1.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/70 dark:border-zinc-700/70">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="userAvatarInitial" class="w-8 h-8 rounded-full bg-slate-900 dark:bg-red-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+              TA
+            </div>
+            <div class="sb-hide min-w-0">
+              <div id="userProfileName" class="text-xs font-bold text-slate-800 dark:text-white truncate">Tim Assurance</div>
+              <div id="userProfileEmail" class="text-[10px] text-slate-400 truncate">Branch Pekalongan</div>
+            </div>
           </div>
-
-          <button type="button" onclick="openUploadModal('INSERA_UNIFIED')"
-            class="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 px-3 py-2 rounded-lg text-xs font-semibold transition shadow">
-            <i class="fa-solid fa-upload"></i>
-            <span>Upload Live</span>
-          </button>
-
-          <button type="button" onclick="loadOpenDashboard()"
-            class="flex items-center justify-center bg-slate-800 hover:bg-slate-700 border border-slate-700 w-9 h-9 rounded-lg text-xs transition"
-            data-tip="Muat ulang">
-            <i class="fa-solid fa-rotate"></i>
+          <button type="button" onclick="handleAuthLogout()" id="btnAuthLogout"
+            class="sb-hide hidden w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition shrink-0"
+            data-tip="Keluar / Logout">
+            <i class="fa-solid fa-right-from-bracket text-xs"></i>
           </button>
         </div>
       </div>
-    </div>
-  </header>
+    </aside>
 
-  <!-- MAIN CONTENT -->
+    <!-- RIGHT WORKSPACE: TOP BAR + MAIN -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- TOP HEADER BAR -->
+      <header class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+          <!-- Mobile Brand + Menu Switcher -->
+          <div class="flex items-center gap-3 lg:hidden">
+            <img src="https://sirnqljjoyxbpsuxwhpc.supabase.co/storage/v1/object/public/favicon/favicon_ttr_assurance.png" alt="Logo" class="w-8 h-8 rounded-lg object-contain bg-slate-50 p-0.5 border border-slate-200 shrink-0">
+            <div class="inline-flex bg-slate-100 dark:bg-zinc-800 p-0.5 rounded-lg text-xs font-bold">
+              <button type="button" onclick="switchMainMenu('KPI')" id="mobMenuBtn_KPI"
+                class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-sm">KPI TTR</button>
+              <button type="button" onclick="switchMainMenu('OPEN')" id="mobMenuBtn_OPEN"
+                class="px-2.5 py-1 rounded-md text-slate-500">Kawal Open</button>
+            </div>
+          </div>
+
+          <!-- Desktop Page Title -->
+          <div class="hidden lg:flex items-center gap-2.5">
+            <h1 id="topbarPageTitle" class="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">Dashboard KPI TTR</h1>
+            <span class="text-xs text-slate-300 dark:text-zinc-700">|</span>
+            <span class="text-xs text-slate-500 dark:text-zinc-400">Branch Pekalongan</span>
+          </div>
+
+          <!-- Global Controls: KPI -->
+          <div id="navControlsKPI" class="flex flex-wrap items-center gap-2">
+            <!-- Custom Dropdown Periode -->
+            <div class="relative" id="periodDropdownWrap">
+              <button type="button" onclick="toggleDropdown('periodMenu')"
+                class="flex items-center gap-2 bg-slate-50 dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-zinc-200 transition">
+                <i class="fa-regular fa-calendar text-red-500"></i>
+                <span id="selectedPeriodLabel">Dec'26</span>
+                <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+              </button>
+              <div id="periodMenu" class="hidden absolute left-0 sm:right-0 sm:left-auto mt-1.5 w-40 bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-200 rounded-xl shadow-xl border border-slate-200 dark:border-zinc-700 py-1 z-40 max-h-64 overflow-y-auto custom-scroll"></div>
+            </div>
+
+            <!-- Segmented Filter GAMAS / NON GAMAS / ALL -->
+            <div class="inline-flex bg-slate-100 dark:bg-zinc-800 p-0.5 rounded-lg border border-slate-200/80 dark:border-zinc-700 text-xs font-semibold">
+              <button type="button" onclick="setGamasMode('NON_GAMAS')" id="btnMode_NON_GAMAS"
+                class="px-2.5 py-1 rounded-md transition text-slate-600 dark:text-zinc-300">Non Gamas</button>
+              <button type="button" onclick="setGamasMode('GAMAS')" id="btnMode_GAMAS"
+                class="px-2.5 py-1 rounded-md transition text-slate-600 dark:text-zinc-300">Gamas</button>
+              <button type="button" onclick="setGamasMode('ALL')" id="btnMode_ALL"
+                class="px-2.5 py-1 rounded-md transition bg-red-600 text-white shadow-sm">All</button>
+            </div>
+
+            <!-- Toggle Prognosa Live INSERA -->
+            <button type="button" onclick="togglePrognosa()" id="btnPrognosaToggle"
+              class="flex items-center gap-1.5 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 border border-amber-300 dark:border-amber-500/40 text-amber-700 dark:text-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition"
+              data-tip="Tampilkan prognosa hari berjalan">
+              <span id="prognosaDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+              <span id="prognosaLabel">Prognosa: ON</span>
+            </button>
+
+            <!-- Theme Toggle -->
+            <button type="button" onclick="toggleThemeMode()" id="btnThemeToggle"
+              class="flex items-center justify-center bg-slate-50 dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 w-8 h-8 rounded-lg text-xs text-slate-600 dark:text-zinc-300 transition"
+              data-tip="Ganti Tema Terang / Gelap">
+              <i id="themeIcon" class="fa-regular fa-moon"></i>
+            </button>
+
+            <!-- Refresh -->
+            <button type="button" onclick="loadDashboard()"
+              class="flex items-center justify-center bg-slate-50 dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 w-8 h-8 rounded-lg text-xs text-slate-600 dark:text-zinc-300 transition"
+              data-tip="Muat ulang">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+          </div>
+
+          <!-- Global Controls: KAWAL OPEN -->
+          <div id="navControlsOPEN" class="hidden flex-wrap items-center gap-2">
+            <div class="inline-flex bg-slate-100 dark:bg-zinc-800 p-0.5 rounded-lg border border-slate-200/80 dark:border-zinc-700 text-xs font-semibold">
+              <button type="button" onclick="setOpenGamasFilter('NON_GAMAS')" id="btnOpenGamas_NON_GAMAS"
+                class="px-2.5 py-1 rounded-md transition text-slate-600 dark:text-zinc-300">Non Gamas</button>
+              <button type="button" onclick="setOpenGamasFilter('GAMAS')" id="btnOpenGamas_GAMAS"
+                class="px-2.5 py-1 rounded-md transition text-slate-600 dark:text-zinc-300">Gamas</button>
+              <button type="button" onclick="setOpenGamasFilter('ALL')" id="btnOpenGamas_ALL"
+                class="px-2.5 py-1 rounded-md transition bg-red-600 text-white shadow-sm">All</button>
+            </div>
+
+            <button type="button" onclick="openUploadModal('INSERA_UNIFIED')"
+              class="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm">
+              <i class="fa-solid fa-upload"></i>
+              <span>Upload Live</span>
+            </button>
+
+            <button type="button" onclick="toggleThemeMode()"
+              class="flex items-center justify-center bg-slate-50 dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 w-8 h-8 rounded-lg text-xs text-slate-600 dark:text-zinc-300 transition"
+              data-tip="Ganti Tema Terang / Gelap">
+              <i class="fa-regular fa-moon"></i>
+            </button>
+
+            <button type="button" onclick="loadOpenDashboard()"
+              class="flex items-center justify-center bg-slate-50 dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 w-8 h-8 rounded-lg text-xs text-slate-600 dark:text-zinc-300 transition"
+              data-tip="Muat ulang">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
   <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
     <div id="viewKPI" class="space-y-6 animate-view">
 
@@ -730,6 +862,8 @@
       </div>
     </div> <!-- END #viewOPEN -->
   </main>
+    </div>
+  </div>
 
 
 
@@ -892,7 +1026,7 @@
               <th class="py-2.5 px-3 font-bold">ODP / ODC</th>
               <th class="py-2.5 px-3 font-bold">Jenis TTR</th>
               <th class="py-2.5 px-3 font-bold">Waktu Expired / Resolve</th>
-              <th class="py-2.5 px-3 text-center font-bold">Sisa Waktu</th>
+              <th id="openModalLastColHeader" class="py-2.5 px-3 text-center font-bold">Sisa Waktu</th>
             </tr>
           </thead>
           <tbody id="openModalBody" class="divide-y divide-slate-100"></tbody>
@@ -975,7 +1109,7 @@
 
     const CLIENT_RULES = {
       OPEN_STATUSES: ['NEW', 'DRAFT', 'ANALYSIS', 'ANALLYSIS', 'BACKEND'],
-      FLAG_OPTIONS: ['GAMAS', 'TERLAMBAT HANDLE', 'KENDALA PELANGGAN', 'TIKET REOPEN'],
+      FLAG_OPTIONS: ['GAMAS', 'TERLAMBAT HANDLE', 'KENDALA PELANGGAN', 'TIKET REOPEN', 'TIKET ANOMALI'],
       INSERA_EXCLUDE_EXACT: [
         'null | technical | gangguan pasca psb < 60 hr',
         'internet | technical | gangguan pasca psb < 60 hr',
@@ -1729,12 +1863,21 @@
         const bookingDt = parseDateTimeClient(row.booking_date);
 
         const slaDetails = [];
-        if (bookingDt) slaDetails.push({ key: 'MANJA_3H', short: '3J Manja' });
-        if (slaMap[custType]) slaDetails.push({ key: slaMap[custType].key, short: slaMap[custType].short });
+        if (bookingDt) {
+          const diffH = (resolveDt.getTime() - bookingDt.getTime()) / 3600000;
+          slaDetails.push({ key: 'MANJA_3H', short: '3J Manja', comply: diffH <= 3 });
+        }
+        if (reportedDt && slaMap[custType]) {
+          const diffH = (resolveDt.getTime() - reportedDt.getTime()) / 3600000;
+          slaDetails.push({ key: slaMap[custType].key, short: slaMap[custType].short, comply: diffH <= slaMap[custType].hours });
+        }
+        const isAllComply = slaDetails.length > 0 ? slaDetails.every(x => x.comply) : true;
+        const actualStatus = String(row.status || '').trim().toUpperCase() || 'CLOSED';
 
         closedTodayTickets.push({
           incident,
-          status: 'CLOSED',
+          status: actualStatus,
+          isComply: isAllComply,
           sa,
           sto: workzone,
           isGamas,
@@ -1858,7 +2001,8 @@
             symptom: idx.SYMPTOM > -1 ? String(row[idx.SYMPTOM] || '').trim() : '',
             ticket_id_gamas: idx.TICKET_ID_GAMAS > -1 ? String(row[idx.TICKET_ID_GAMAS] || '').trim() : '',
             device_name: idx.DEVICE_NAME > -1 ? String(row[idx.DEVICE_NAME] || '').trim() : '',
-            rk_information: idx.RK_INFORMATION > -1 ? String(row[idx.RK_INFORMATION] || '').trim() : ''
+            rk_information: idx.RK_INFORMATION > -1 ? String(row[idx.RK_INFORMATION] || '').trim() : '',
+            status: rawStatus
           });
         } else if (CLIENT_RULES.OPEN_STATUSES.includes(rawStatus)) {
           if (seenOpen[inc]) return;
@@ -2019,6 +2163,32 @@
       }
     };
 
+    function toggleDesktopSidebar() {
+      const sb = document.getElementById('appSidebar');
+      if (!sb) return;
+      sb.classList.toggle('is-collapsed');
+      try { localStorage.setItem('kpi_sidebar_collapsed', sb.classList.contains('is-collapsed') ? '1' : '0'); } catch (e) {}
+    }
+
+    function toggleThemeMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      const ico = document.getElementById('themeIcon');
+      if (ico) ico.className = isDark ? 'fa-regular fa-sun text-amber-400' : 'fa-regular fa-moon';
+      try { localStorage.setItem('kpi_theme_dark', isDark ? '1' : '0'); } catch (e) {}
+    }
+
+    function updateUserProfileUI(email) {
+      if (!email) return;
+      const namePart = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      const initials = namePart.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'TA';
+      const av = document.getElementById('userAvatarInitial');
+      const nm = document.getElementById('userProfileName');
+      const em = document.getElementById('userProfileEmail');
+      if (av) av.textContent = initials;
+      if (nm) nm.textContent = namePart;
+      if (em) em.textContent = email;
+    }
+
     function showAuthGate(errMsg) {
       hideLoading();
       const gate = document.getElementById('authGateOverlay');
@@ -2080,6 +2250,7 @@
           throw new Error('Sesi login gagal dibuat.');
         }
 
+        updateUserProfileUI(data.session.user && data.session.user.email);
         hideAuthGate();
         initSupabaseRealtime(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_PUBLISHABLE_KEY);
         loadDashboard(false);
@@ -2118,6 +2289,17 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('kpi_theme_dark') === '1') {
+          document.documentElement.classList.add('dark');
+          const ico = document.getElementById('themeIcon');
+          if (ico) ico.className = 'fa-regular fa-sun text-amber-400';
+        }
+        if (localStorage.getItem('kpi_sidebar_collapsed') === '1') {
+          const sb = document.getElementById('appSidebar');
+          if (sb) sb.classList.add('is-collapsed');
+        }
+      } catch (e) {}
       showLoading('Memuat dashboard...');
       api.getAppBootstrap()
         .then(async res => {
@@ -2148,6 +2330,7 @@
             }
           });
 
+          updateUserProfileUI(sessionData.session.user && sessionData.session.user.email);
           hideAuthGate();
           initSupabaseRealtime(res.supabaseUrl, res.supabaseKey);
           loadDashboard(false);
@@ -2206,8 +2389,8 @@
       ['NON_GAMAS', 'GAMAS', 'ALL'].forEach(m => {
         const btn = document.getElementById('btnMode_' + m);
         btn.className = m === mode
-          ? 'px-2.5 py-1.5 rounded-md transition bg-red-600 text-white'
-          : 'px-2.5 py-1.5 rounded-md transition text-slate-300 hover:text-white';
+          ? 'px-2.5 py-1 rounded-md transition bg-red-600 text-white shadow-sm'
+          : 'px-2.5 py-1 rounded-md transition text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white';
       });
       loadDashboard(false);
     }
@@ -4156,12 +4339,18 @@
         navOpen.classList.remove('hidden'); navOpen.classList.add('flex');
       }
 
-      document.getElementById('menuBtn_KPI').className = isKpi
-        ? 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow transition flex items-center gap-1.5'
-        : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5';
-      document.getElementById('menuBtn_OPEN').className = !isKpi
-        ? 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow transition flex items-center gap-1.5'
-        : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5';
+      const btnKpi = document.getElementById('menuBtn_KPI');
+      const btnOpen = document.getElementById('menuBtn_OPEN');
+      if (btnKpi) btnKpi.classList.toggle('active-item', isKpi);
+      if (btnOpen) btnOpen.classList.toggle('active-item', !isKpi);
+
+      const mobKpi = document.getElementById('mobMenuBtn_KPI');
+      const mobOpen = document.getElementById('mobMenuBtn_OPEN');
+      if (mobKpi) mobKpi.className = isKpi ? 'px-2.5 py-1 rounded-md bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-sm' : 'px-2.5 py-1 rounded-md text-slate-500';
+      if (mobOpen) mobOpen.className = !isKpi ? 'px-2.5 py-1 rounded-md bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-sm' : 'px-2.5 py-1 rounded-md text-slate-500';
+
+      const titleEl = document.getElementById('topbarPageTitle');
+      if (titleEl) titleEl.textContent = isKpi ? 'Dashboard KPI TTR' : 'Kawal Tiket Open';
 
       if (isKpi && state.kpiNeedsReload) {
         loadDashboard();
@@ -4248,8 +4437,8 @@
       ['NON_GAMAS', 'GAMAS', 'ALL'].forEach(m => {
         const btn = document.getElementById('btnOpenGamas_' + m);
         btn.className = m === mode
-          ? 'px-2.5 py-1.5 rounded-md transition bg-red-600 text-white'
-          : 'px-2.5 py-1.5 rounded-md transition text-slate-300 hover:text-white';
+          ? 'px-2.5 py-1 rounded-md transition bg-red-600 text-white shadow-sm'
+          : 'px-2.5 py-1 rounded-md transition text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white';
       });
       refreshOpenVisuals();
     }
@@ -4686,13 +4875,19 @@
       }
 
       const isClosedView = state.openModal.urgency === 'CLOSED';
+      const lastColTh = document.getElementById('openModalLastColHeader');
+      if (lastColTh) lastColTh.textContent = isClosedView ? 'Status SLA' : 'Sisa Waktu';
 
       tbody.innerHTML = list.map(t => {
         let cdCls = 'bg-emerald-100 text-emerald-700';
         let rowBg = 'hover:bg-slate-50';
+        let statusPillText = formatRemaining(t.liveRemMin);
+
         if (isClosedView) {
-          cdCls = 'bg-sky-100 text-sky-700';
-          rowBg = 'bg-sky-50/30 hover:bg-sky-50/70';
+          const isComply = (t.isComply !== false);
+          cdCls = isComply ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
+          rowBg = isComply ? 'hover:bg-slate-50' : 'bg-rose-50/40 hover:bg-rose-50';
+          statusPillText = isComply ? 'COMPLY' : 'EXPIRED';
         } else if (t.liveUrgency === 'EXPIRED') {
           cdCls = 'bg-rose-600 text-white';
           rowBg = 'bg-rose-50/50 hover:bg-rose-50';
@@ -4708,6 +4903,10 @@
           DRAFT: 'bg-slate-200 text-slate-700',
           ANALYSIS: 'bg-indigo-100 text-indigo-700',
           BACKEND: 'bg-purple-100 text-purple-700',
+          FINALCHECK: 'bg-teal-100 text-teal-700',
+          RESOLVED: 'bg-emerald-100 text-emerald-700',
+          MEDIACARE: 'bg-cyan-100 text-cyan-700',
+          SALAMSIM: 'bg-violet-100 text-violet-700',
           CLOSED: 'bg-emerald-100 text-emerald-700'
         }[t.status] || 'bg-slate-100 text-slate-700';
 
@@ -4716,7 +4915,6 @@
         `).join('');
 
         const timePrimary = isClosedView ? (t.resolveDate || '-') : (t.activeDeadlineStr || t.deadlineStr || '-');
-        const statusPillText = isClosedView ? 'CLOSED' : formatRemaining(t.liveRemMin);
 
         return `
           <tr class="${rowBg}">
