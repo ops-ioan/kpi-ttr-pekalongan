@@ -930,6 +930,13 @@
                 </button>
                 <div id="openSaMenu" class="hidden absolute right-0 mt-1 w-44 bg-white rounded-xl shadow-xl border border-slate-200 py-1 z-30"></div>
               </div>
+
+              <button type="button" onclick="downloadOpenTicketsExcel()"
+                class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition"
+                data-tip="Download Daftar Tiket Aktif (sesuai filter) ke Excel">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Download</span>
+              </button>
             </div>
           </div>
 
@@ -1241,6 +1248,7 @@
         "Jul'27", "Aug'27", "Sep'27", "Oct'27", "Nov'27", "Dec'27"
       ]
     };
+
 
     const IS_GAS = (typeof window !== 'undefined' && typeof window.google !== 'undefined' && window.google.script && window.google.script.run);
 
@@ -4919,11 +4927,12 @@
       renderOpenTable(baseList);
     }
 
-    function renderOpenTable(precomputedBase) {
+    function getFilteredOpenTickets(precomputedBase) {
       const baseList = precomputedBase || getKpiScopedOpenTickets(getGamasFilteredOpenTickets());
-      const q = (document.getElementById('openTicketSearch').value || '').toLowerCase().trim();
+      const searchEl = document.getElementById('openTicketSearch');
+      const q = (searchEl ? searchEl.value : '').toLowerCase().trim();
 
-      const filtered = baseList.filter(t => {
+      return baseList.filter(t => {
         if (state.openUrgencyFilter !== 'ALL' && t.liveUrgency !== state.openUrgencyFilter) return false;
         if (state.openStatusFilter !== 'ALL' && t.status !== state.openStatusFilter) return false;
         if (state.openSaFilter !== 'ALL' && t.sa !== state.openSaFilter) return false;
@@ -4933,6 +4942,78 @@
         }
         return true;
       });
+    }
+
+    function downloadOpenTicketsExcel() {
+      if (!state.openData) {
+        Swal.fire({ icon: 'info', title: 'Belum Ada Data', text: 'Data tiket aktif belum dimuat.', timer: 1600, showConfirmButton: false });
+        return;
+      }
+      const list = getFilteredOpenTickets();
+      if (list.length === 0) {
+        Swal.fire({ icon: 'info', title: 'Data Kosong', text: 'Tidak ada tiket aktif sesuai filter saat ini.', timer: 1600, showConfirmButton: false });
+        return;
+      }
+
+      const rows = list.map((t, idx) => ({
+        'No': idx + 1,
+        'No Tiket': t.incident || '',
+        'No Layanan': t.serviceNo || '',
+        'Status': t.status || '',
+        'Service Area': t.sa || '',
+        'STO': t.sto || '',
+        'Customer Type': t.customerType || '',
+        'Gamas': t.isGamas === 1 ? 'GAMAS' : 'NON GAMAS',
+        'Jenis TTR': (t.slaDetails || []).map(d => d.short).join(', ') || t.primarySla || '',
+        'Reported Date': t.reportedDate || '',
+        'Booking Date': t.bookingDate || '',
+        'Waktu Expired': t.activeDeadlineStr || t.deadlineStr || '',
+        'Sisa Waktu': formatRemaining(t.liveRemMin),
+        'Urgency': t.liveUrgency || '',
+        'ODP / Device': t.deviceName || '',
+        'ODC / RK': t.rkInformation || '',
+        'Customer Name': t.customerName || '',
+        'Contact Phone': t.contactPhone || '',
+        'SN ONT': t.snOnt || '',
+        'GAUL': t.gaul || '',
+        'LAPUL': t.lapul || '',
+        'Symptom': t.symptom || '',
+        'Summary': t.summary || '',
+        'Pending Reason': t.pendingReason || ''
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws['!cols'] = [
+        { wch: 5 },  { wch: 16 }, { wch: 16 }, { wch: 12 }, { wch: 16 }, { wch: 8 },
+        { wch: 14 }, { wch: 12 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 },
+        { wch: 12 }, { wch: 11 }, { wch: 26 }, { wch: 18 }, { wch: 22 }, { wch: 16 },
+        { wch: 18 }, { wch: 8 },  { wch: 8 },  { wch: 36 }, { wch: 36 }, { wch: 24 }
+      ];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Tiket Aktif');
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+      const saTag = state.openSaFilter !== 'ALL' ? '_' + state.openSaFilter.replace('SA ', '').replace(/\s+/g, '_') : '';
+      const kpiTag = state.openKpiFilter !== 'ALL' ? '_' + state.openKpiFilter : '';
+      const fileName = `Daftar_Tiket_Aktif${saTag}${kpiTag}_${stamp}.xlsx`;
+
+      XLSX.writeFile(wb, fileName);
+
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: `${list.length} tiket diunduh (${fileName})`,
+        showConfirmButton: false,
+        timer: 2200
+      });
+    }
+
+    function renderOpenTable(precomputedBase) {
+      const filtered = getFilteredOpenTickets(precomputedBase);
 
       const totalPages = Math.max(1, Math.ceil(filtered.length / state.openPageSize));
       if (state.openPage > totalPages) state.openPage = totalPages;
